@@ -1,0 +1,92 @@
+# AIOps Self-Heal and Log Analysis System
+# Configuration File Example
+# Copy this to config.yaml and update with your values
+
+# ─────────────────────────────────────────
+# MONITORING SETTINGS
+# ─────────────────────────────────────────
+monitoring:
+  interval_seconds: 30          # How often to run the monitoring cycle
+  namespaces:                   # Namespaces to monitor (empty = all)
+    - default
+    - production
+    - staging
+
+# ─────────────────────────────────────────
+# PROTECTED PODS (NEVER TOUCH THESE)
+# ─────────────────────────────────────────
+protected_namespaces:
+  - kube-system
+  - monitoring
+  - kube-public
+
+protected_pod_keywords:
+  - prometheus
+  - grafana
+  - loki
+  - alertmanager
+  - etcd
+  - kube-proxy
+  - coredns
+  - apiserver
+  - controller-manager
+  - scheduler
+  - node-exporter
+  - metrics-server
+
+# ─────────────────────────────────────────
+# METRIC THRESHOLDS
+# ─────────────────────────────────────────
+thresholds:
+  cpu_percent: 80.0             # CPU % above which to trigger warning
+  memory_percent: 85.0          # Memory % above which to trigger warning
+  restart_count: 5              # Number of restarts to trigger action
+  network_errors: 100           # Network error rate threshold
+
+# ─────────────────────────────────────────
+# PROMETHEUS
+# ─────────────────────────────────────────
+prometheus:
+  url: "http://localhost:9090"  # Prometheus server URL
+  timeout: 10                   # Query timeout in seconds
+
+# ─────────────────────────────────────────
+# GRAFANA LOKI
+# ─────────────────────────────────────────
+loki:
+  url: "http://localhost:3100"  # Loki server URL
+  timeout: 10                   # Query timeout in seconds
+  lookback_minutes: 15          # How far back to fetch logs
+
+# ─────────────────────────────────────────
+# GOOGLE GEMINI AI
+# ─────────────────────────────────────────
+# IMPORTANT: Set GEMINI_API_KEY in .env file, NOT here
+gemini:
+  model: "gemini-pro"
+  max_tokens: 2048
+  temperature: 0.3              # Lower = more deterministic analysis
+
+# ─────────────────────────────────────────
+# SENDGRID EMAIL ALERTS
+# ─────────────────────────────────────────
+# IMPORTANT: Set SENDGRID_API_KEY in .env file, NOT here
+sendgrid:
+  from_email: "aiops@yourcompany.com"
+  to_email: "oncall@yourcompany.com"
+  alert_on_restart: true
+
+# ─────────────────────────────────────────
+# SELF-HEALING BEHAVIOR
+# ─────────────────────────────────────────
+self_healing:
+  enabled: true                 # Set to false to disable automated actions
+  cooldown_seconds: 300         # Wait 5 minutes between actions on same pod
+  max_restarts_per_hour: 3      # Max times a pod can be restarted per hour
+
+# ─────────────────────────────────────────
+# KUBERNETES
+# ─────────────────────────────────────────
+# Optional: Override kubeconfig path
+# kubeconfig: "/path/to/kubeconfig"
+# If running inside cluster, leave this commented out
